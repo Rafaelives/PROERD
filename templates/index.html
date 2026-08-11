@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Painel de acompanhamento dos atendimentos PROERD">
+    <title>Painel PROERD</title>
+    <script>document.documentElement.classList.add("js");</script>
+    <style>
+        :root {
+            --navy-950: #17232d;
+            --navy-900: #223442;
+            --navy-800: #345064;
+            --blue-700: #8f3522;
+            --blue-600: #b65034;
+            --blue-100: #fae8e1;
+            --teal-600: #2e7766;
+            --teal-100: #dfeee9;
+            --amber-600: #b77b19;
+            --amber-100: #f8edcf;
+            --purple-600: #70556f;
+            --purple-100: #eee6ee;
+            --slate-900: #222d33;
+            --slate-700: #4b5b62;
+            --slate-500: #5f6c72;
+            --slate-300: #cbd2d1;
+            --slate-200: #e2e5e2;
+            --slate-100: #f0f1ed;
+            --surface: #ffffff;
+            --danger: #a8343e;
+            --danger-soft: #fbe9e9;
+            --success: #246554;
+            --success-soft: #e3f1ec;
+            --shadow: 0 12px 32px rgba(31, 47, 54, 0.075);
+            --radius-lg: 12px;
+            --radius-md: 9px;
+            --radius-sm: 6px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-width: 320px;
+            color: var(--slate-900);
+            background:
+                radial-gradient(circle at 7% 0%, rgba(196, 91, 59, 0.07), transparent 28rem),
+                radial-gradient(circle at 96% 14%, rgba(46, 119, 102, 0.07), transparent 24rem),
+                #f6f3ec;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+            line-height: 1.5;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        :where(a, button, input, select, summary):focus-visible {
+            outline: 2px solid var(--blue-600);
+            outline-offset: 2px;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            color: #fff;
+            background:
+                radial-gradient(circle at 78% -100%, rgba(255, 255, 255, 0.18), transparent 38%),
+                linear-gradient(112deg, #17232d, #2d4657 65%, #365768);
+            border-bottom: 3px solid #d48155;
+            box-shadow: 0 8px 24px rgba(23, 35, 45, 0.18);
+            backdrop-filter: blur(14px);
+        }
+
+        .topbar-inner {
+            width: min(1440px, calc(100% - 40px));
+            min-height: 68px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            position: relative;
+            border-radius: 6px;
+            color: #fff;
+            background: linear-gradient(135deg, #d77951, #b64930);
+            box-shadow: 0 6px 16px rgba(12, 24, 32, 0.24);
+            font-size: 0.78rem;
+            font-weight: 900;
+        }
+
+        .brand small {
+            display: none;
+        }
+
+        .account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .account-name {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 9px;
+            color: #e8eeec;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 7px;
+            font-size: 0.82rem;
+        }
+
+        .account-name strong {
+            color: #fff;
+        }
+
+        .logout-button {
+            min-height: 38px;
+            padding: 0 15px;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        main {
+            width: min(1440px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 26px 0 50px;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 14px;
+            padding: 22px 24px 22px 28px;
+            color: var(--slate-900);
+            background:
+                linear-gradient(110deg, rgba(255, 255, 255, 0.98), rgba(252, 248, 241, 0.98)),
+                #fff;
+            border: 1px solid rgba(158, 64, 40, 0.16);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 5px;
+            background: linear-gradient(180deg, var(--blue-600), var(--amber-600), var(--teal-600));
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--blue-700);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            max-width: 740px;
+            margin: 0;
+            color: var(--navy-900);
+            font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+            line-height: 1.1;
+            letter-spacing: -0.035em;
+        }
+
+        .hero-description {
+            display: none;
+        }
+
+        .hero-actions {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 13px;
+        }
+
+        .source-label {
+            padding: 8px 11px;
+            color: var(--slate-700);
+            background: var(--slate-100);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+
+        .source-label strong {
+            display: inline;
+            margin: 0;
+            color: var(--navy-900);
+        }
+
+        .primary-button,
+        .secondary-button,
+        .danger-button,
+        .text-button {
+            display: inline-flex;
+            min-height: 42px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 17px;
+            border-radius: var(--radius-sm);
+            font-size: 0.86rem;
+            font-weight: 750;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .primary-button {
+            color: #fff;
+            background: linear-gradient(135deg, var(--blue-700), var(--blue-600));
+            border: 1px solid var(--blue-600);
+            box-shadow: 0 7px 17px rgba(158, 64, 40, 0.2);
+        }
+
+        .hero .primary-button {
+            color: #fff;
+            background: linear-gradient(135deg, var(--blue-700), var(--blue-600));
+            border-color: transparent;
+            box-shadow: 0 7px 17px rgba(158, 64, 40, 0.2);
+        }
+
+        .secondary-button {
+            color: var(--slate-700);
+            background: #fff;
+            border: 1px solid var(--slate-300);
+        }
+
+        .danger-button {
+            min-height: 34px;
+            padding: 0 11px;
+            color: var(--danger);
+            background: var(--danger-soft);
+            border: 1px solid #ffd2d6;
+            box-shadow: none;
+        }
+
+        .text-button {
+            min-height: 34px;
+            padding: 0 11px;
+            color: var(--blue-700);
+            background: var(--blue-100);
+            border: 1px solid transparent;
+        }
+
+        .flash-list {
+            display: grid;
+            gap: 10px;
+            margin: 0 0 18px;
+        }
+
+        .flash-message {
+            padding: 13px 16px;
+            border-radius: 7px;
+            font-size: 0.9rem;
+            font-weight: 650;
+        }
+
+        .flash-message.success {
+            color: var(--success);
+            background: var(--success-soft);
+            border: 1px solid #baeadd;
+        }
+
+        .flash-message.error {
+            color: var(--danger);
+            background: var(--danger-soft);
+            border: 1px solid #ffd2d6;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        .view-toolbar {
+            display: none;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 14px;
+            padding: 9px;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid var(--slate-200);
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(31, 47, 54, 0.045);
+        }
+
+        .js .view-toolbar {
+            display: flex;
+        }
+
+        .js-only-control {
+            display: none;
+        }
+
+        .js .js-only-control {
+            display: inline-flex;
+        }
+
+        .js [data-initially-hidden] {
+            display: none;
+        }
+
+        .view-toolbar-label {
+            margin: 0 4px 0 2px;
+            color: var(--slate-500);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .view-toggle {
+            display: inline-flex;
+            min-height: 36px;
+            align-items: center;
+            gap: 7px;
+            padding: 0 12px;
+            color: var(--slate-700);
+            background: #fff;
+            border: 1px solid var(--slate-300);
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .view-toggle::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            background: var(--slate-300);
+            border-radius: 2px;
+        }
+
+        .view-toggle[aria-expanded="true"] {
+            color: var(--navy-900);
+            background: #f8ede8;
+            border-color: #ddb29f;
+        }
+
+        .view-toggle[aria-expanded="true"]::before {
+            background: var(--blue-600);
+        }
+
+        .data-notes {
+            margin-bottom: 14px;
+            padding: 16px;
+            border-left: 4px solid var(--teal-600);
+        }
+
+        .data-note-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .data-note {
+            padding: 12px;
+            color: var(--slate-700);
+            background: var(--slate-100);
+            border: 1px solid var(--slate-200);
+            border-radius: 7px;
+            font-size: 0.78rem;
+        }
+
+        .data-note strong {
+            display: block;
+            margin-bottom: 2px;
+            color: var(--navy-900);
+            font-size: 0.95rem;
+        }
+
+        .filter-panel {
+            margin-bottom: 14px;
+            padding: 16px;
+        }
+
+        .filters {
+            display: block;
+        }
+
+        .filter-core {
+            display: grid;
+            grid-template-columns: minmax(250px, 1.5fr) minmax(160px, 0.65fr)
+                minmax(210px, 0.85fr);
+            gap: 12px;
+            align-items: end;
+        }
+
+        .advanced-filters {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--slate-200);
+        }
+
+        .advanced-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .range-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .range-group .field-label {
+            grid-column: 1 / -1;
+            margin-bottom: -2px;
+        }
+
+        label span,
+        .field-label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--slate-700);
+            font-size: 0.74rem;
+            font-weight: 750;
+            letter-spacing: 0.02em;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 42px;
+            padding: 9px 11px;
+            color: var(--slate-900);
+            background: #fff;
+            border: 1px solid var(--slate-300);
+            border-radius: var(--radius-sm);
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--blue-600);
+            box-shadow: 0 0 0 3px rgba(196, 91, 59, 0.12);
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(145px, 1fr));
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .kpi-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 128px;
+            padding: 18px;
+            background: linear-gradient(145deg, var(--soft, #fff), #fff 68%);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            box-shadow: 0 8px 26px rgba(19, 38, 66, 0.055);
+        }
+
+        .kpi-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: var(--accent, var(--blue-600));
+        }
+
+        .kpi-card small {
+            display: block;
+            min-height: 32px;
+            color: var(--slate-500);
+            font-size: 0.74rem;
+            font-weight: 750;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .kpi-value {
+            display: block;
+            margin: 8px 0 3px;
+            color: var(--navy-900);
+            font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+            font-weight: 850;
+            letter-spacing: -0.045em;
+        }
+
+        .kpi-note {
+            display: none;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 0.9fr 1.2fr 0.9fr;
+            gap: 18px;
+            margin-bottom: 14px;
+        }
+
+        .chart-panel {
+            position: relative;
+            overflow: hidden;
+            min-height: 320px;
+            padding: 20px;
+            border-top: 3px solid var(--accent, var(--blue-600));
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 17px;
+        }
+
+        .panel-heading h2,
+        .panel-heading h3 {
+            margin: 0;
+            color: var(--navy-900);
+            font-size: 1rem;
+        }
+
+        .panel-heading p {
+            margin: 5px 0 0;
+            color: var(--slate-500);
+            font-size: 0.79rem;
+        }
+
+        .chart-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .chart-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 6px;
+            font-size: 0.78rem;
+        }
+
+        .chart-meta span:first-child {
+            color: var(--slate-700);
+            font-weight: 700;
+        }
+
+        .chart-meta span:last-child {
+            color: var(--slate-500);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .bar-track {
+            overflow: hidden;
+            height: 10px;
+            background: var(--slate-100);
+            border-radius: 999px;
+        }
+
+        .bar-value {
+            min-width: 3px;
+            height: 100%;
+            background: var(--blue-600);
+            border-radius: inherit;
+        }
+
+        .insight-panel {
+            color: var(--slate-900);
+            background: #fff;
+            border-color: var(--slate-200);
+        }
+
+        .insight-panel .panel-heading h2,
+        .insight-panel .panel-heading h3 {
+            color: var(--navy-900);
+        }
+
+        .insight-panel .panel-heading p {
+            color: var(--slate-500);
+        }
+
+        .insight-list {
+            display: grid;
+            gap: 12px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .insight-list li {
+            padding: 13px;
+            background: var(--slate-100);
+            border: 1px solid var(--slate-200);
+            border-radius: 7px;
+            font-size: 0.8rem;
+        }
+
+        .insight-list strong {
+            display: block;
+            margin-bottom: 3px;
+            color: var(--teal-600);
+            font-size: 0.95rem;
+        }
+
+        .record-editor {
+            margin-bottom: 20px;
+            scroll-margin-top: 88px;
+        }
+
+        .record-editor > summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 20px 23px;
+            color: var(--navy-900);
+            font-size: 0.95rem;
+            font-weight: 800;
+            list-style: none;
+            cursor: pointer;
+        }
+
+        .record-editor > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .record-editor > summary::after {
+            content: "+";
+            display: grid;
+            width: 30px;
+            height: 30px;
+            place-items: center;
+            color: var(--blue-700);
+            background: var(--blue-100);
+            border-radius: 6px;
+            font-size: 1.25rem;
+        }
+
+        .record-editor[open] > summary::after {
+            content: "−";
+        }
+
+        .record-form {
+            padding: 4px 23px 25px;
+            border-top: 1px solid var(--slate-200);
+        }
+
+        .form-section {
+            margin: 22px 0 0;
+            padding: 0;
+            border: 0;
+        }
+
+        .form-section legend {
+            width: 100%;
+            margin-bottom: 13px;
+            color: var(--navy-900);
+            font-size: 0.83rem;
+            font-weight: 850;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .field-wide {
+            grid-column: span 2;
+        }
+
+        .stage-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stage-card {
+            padding: 15px;
+            background: var(--slate-100);
+            border: 1px solid var(--slate-200);
+            border-radius: 7px;
+        }
+
+        .stage-card h4 {
+            margin: 0 0 11px;
+            color: var(--navy-800);
+            font-size: 0.82rem;
+        }
+
+        .stage-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .calculated-totals {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .total-pill {
+            min-width: 170px;
+            padding: 11px 14px;
+            color: var(--slate-700);
+            background: #fff;
+            border: 1px solid var(--slate-200);
+            border-radius: 7px;
+            font-size: 0.78rem;
+        }
+
+        .total-pill strong {
+            margin-left: 5px;
+            color: var(--navy-900);
+            font-size: 1rem;
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .table-panel {
+            overflow: hidden;
+        }
+
+        .table-panel .panel-heading {
+            margin: 0;
+            padding: 22px 23px 17px;
+        }
+
+        .result-count {
+            padding: 6px 10px;
+            color: var(--blue-700);
+            background: var(--blue-100);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            border-top: 1px solid var(--slate-200);
+        }
+
+        .table-scroll:focus-visible {
+            outline: 2px solid var(--blue-600);
+            outline-offset: -2px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 2300px;
+            border-collapse: collapse;
+        }
+
+        .js table {
+            min-width: 1080px;
+        }
+
+        .js table.show-all-columns {
+            min-width: 2300px;
+        }
+
+        .compact-only {
+            display: none;
+        }
+
+        .js .compact-only {
+            display: table-cell;
+        }
+
+        .js .full-only {
+            display: none;
+        }
+
+        .js table.show-all-columns .full-only {
+            display: table-cell;
+        }
+
+        .js table.show-all-columns .compact-only {
+            display: none;
+        }
+
+        th {
+            padding: 11px 14px;
+            color: var(--slate-500);
+            background: #f8fafc;
+            border-bottom: 1px solid var(--slate-200);
+            font-size: 0.69rem;
+            font-weight: 850;
+            letter-spacing: 0.055em;
+            text-align: left;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px;
+            color: var(--slate-700);
+            border-bottom: 1px solid var(--slate-200);
+            font-size: 0.8rem;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f9fbfe;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .person-cell strong {
+            display: block;
+            max-width: 250px;
+            color: var(--navy-900);
+            font-size: 0.84rem;
+        }
+
+        .person-cell small,
+        .location-cell small {
+            display: block;
+            margin-top: 3px;
+            color: var(--slate-500);
+        }
+
+        .metric-cell {
+            color: var(--navy-900);
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stage-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            max-width: 235px;
+        }
+
+        .stage-chip {
+            padding: 3px 6px;
+            color: var(--slate-700);
+            background: var(--slate-100);
+            border-radius: 4px;
+            font-size: 0.67rem;
+            white-space: nowrap;
+        }
+
+        .row-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .row-actions .secondary-button {
+            min-height: 34px;
+            padding: 0 10px;
+            font-size: 0.76rem;
+        }
+
+        thead th:last-child,
+        .record-main-row > td:last-child {
+            position: sticky;
+            right: 0;
+            z-index: 2;
+            background: #fff;
+            border-left: 1px solid var(--slate-200);
+        }
+
+        thead th:last-child {
+            z-index: 3;
+            background: #f7f5ef;
+        }
+
+        .table-heading-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .column-toggle[aria-pressed="true"] {
+            color: #fff;
+            background: var(--teal-600);
+            border-color: var(--teal-600);
+        }
+
+        .record-detail-row td {
+            padding: 0;
+            background: #fbfaf6;
+        }
+
+        .record-detail-panel {
+            padding: 17px;
+            border-top: 2px solid var(--blue-100);
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .record-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(130px, 1fr));
+            gap: 8px;
+        }
+
+        .detail-item {
+            min-height: 58px;
+            padding: 9px 10px;
+            background: #fff;
+            border: 1px solid var(--slate-200);
+            border-radius: 6px;
+        }
+
+        .detail-item span {
+            display: block;
+            margin-bottom: 2px;
+            color: var(--slate-500);
+            font-size: 0.66rem;
+            font-weight: 750;
+            letter-spacing: 0.035em;
+            text-transform: uppercase;
+        }
+
+        .detail-item strong {
+            color: var(--navy-900);
+            font-size: 0.8rem;
+            word-break: break-word;
+        }
+
+        .record-detail-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 12px;
+        }
+
+        .system-fields {
+            margin-top: 17px;
+            background: #fbfaf6;
+            border: 1px solid var(--slate-200);
+            border-radius: 7px;
+        }
+
+        .system-fields > summary {
+            padding: 11px 13px;
+            color: var(--slate-700);
+            font-size: 0.77rem;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .system-field-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            padding: 0 13px 13px;
+        }
+
+        .system-field {
+            padding: 9px;
+            background: #fff;
+            border: 1px solid var(--slate-200);
+            border-radius: 5px;
+        }
+
+        .system-field span,
+        .system-field strong {
+            display: block;
+        }
+
+        .system-field span {
+            color: var(--slate-500);
+            font-size: 0.68rem;
+        }
+
+        .system-field strong {
+            margin-top: 2px;
+            color: var(--navy-900);
+            font-size: 0.78rem;
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 22px;
+            background: #fbfcfe;
+            border-top: 1px solid var(--slate-200);
+            color: var(--slate-500);
+            font-size: 0.78rem;
+        }
+
+        .pagination-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pagination-link {
+            display: inline-flex;
+            min-height: 34px;
+            align-items: center;
+            padding: 0 11px;
+            color: var(--blue-700);
+            background: #fff;
+            border: 1px solid var(--slate-300);
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .empty-state {
+            padding: 48px 20px;
+            color: var(--slate-500);
+            text-align: center;
+        }
+
+        @media (max-width: 1220px) {
+            .kpi-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .insight-panel {
+                grid-column: 1 / -1;
+                min-height: 0;
+            }
+
+            .insight-list {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .form-grid,
+            .stage-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .advanced-filter-grid {
+                grid-template-columns: repeat(3, minmax(150px, 1fr));
+            }
+
+            .record-detail-grid {
+                grid-template-columns: repeat(4, minmax(130px, 1fr));
+            }
+        }
+
+        @media (max-width: 820px) {
+            .topbar-inner,
+            main {
+                width: min(1440px, calc(100% - 24px));
+            }
+
+            .account-name {
+                display: none;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 26px;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .source-label {
+                text-align: center;
+            }
+
+            .filter-core,
+            .advanced-filter-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .filter-core label:first-child {
+                grid-column: 1 / -1;
+            }
+
+            .data-note-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .insight-panel {
+                grid-column: auto;
+            }
+
+            .insight-list {
+                grid-template-columns: 1fr;
+            }
+
+            .record-detail-grid {
+                grid-template-columns: repeat(3, minmax(120px, 1fr));
+            }
+
+            .system-field-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding-top: 20px;
+            }
+
+            .brand small {
+                display: none;
+            }
+
+            .kpi-grid,
+            .filter-core,
+            .advanced-filter-grid,
+            .form-grid,
+            .stage-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field-wide,
+            .filter-core label:first-child,
+            .filter-actions {
+                grid-column: auto;
+            }
+
+            .filter-actions,
+            .calculated-totals,
+            .form-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-actions > *,
+            .form-actions > *,
+            .total-pill {
+                width: 100%;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-panel {
+                min-height: 0;
+            }
+
+            .record-detail-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .table-panel .panel-heading,
+            .table-heading-actions,
+            .view-toolbar {
+                align-items: stretch;
+            }
+
+            .table-panel .panel-heading,
+            .table-heading-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 440px) {
+            .kpi-grid,
+            .record-detail-grid,
+            .system-field-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .range-group {
+                grid-template-columns: 1fr;
+            }
+
+            .range-group .field-label {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-mark">P</div>
+                <div>Painel PROERD</div>
+            </div>
+            <div class="account">
+                <span class="account-name"><strong>{{ username }}</strong></span>
+                <form action="{{ url_for('logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="logout-button" type="submit">Sair</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list" aria-live="polite">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% set advanced_filters_active = filters.year or filters.role or filters.post_grad
+            or filters.ais or filters.students_min is not none or filters.students_max is not none
+            or filters.stage or filters.sort != 'municipality' or filters.order != 'asc' %}
+        {% set any_filters_active = filters.q or filters.crpm or filters.municipality
+            or advanced_filters_active %}
+
+        <section class="hero">
+            <div>
+                <p class="eyebrow">PROERD • Gestão de dados</p>
+                <h1>Atendimentos e resultados</h1>
+            </div>
+            <div class="hero-actions">
+                <div class="source-label">
+                    <strong>{{ metadata.get('spreadsheet_records', 0) }}</strong> registros importados
+                </div>
+                <a class="primary-button" href="{{ url_for('index', new=1) }}#record-form">+ Novo atendimento</a>
+            </div>
+        </section>
+
+        <nav class="view-toolbar" aria-label="Exibir ou ocultar seções">
+            <span class="view-toolbar-label">Exibir</span>
+            <button class="view-toggle" type="button" data-toggle-target="indicators-panel"
+                    aria-controls="indicators-panel" aria-expanded="true">Indicadores</button>
+            <button class="view-toggle" type="button" data-toggle-target="charts-panel"
+                    aria-controls="charts-panel" aria-expanded="true">Gráficos</button>
+            <button class="view-toggle" type="button" data-toggle-target="data-notes"
+                    aria-controls="data-notes" aria-expanded="false">Sobre os dados</button>
+            <button class="view-toggle" type="button" data-toggle-target="advanced-filters"
+                    aria-controls="advanced-filters"
+                    aria-expanded="{{ 'true' if advanced_filters_active else 'false' }}">Filtros avançados</button>
+        </nav>
+
+        <section id="data-notes" class="panel data-notes" data-initially-hidden
+                 aria-label="Informações sobre os dados">
+            <div class="data-note-grid">
+                <div class="data-note">
+                    <strong>{{ metadata.get('spreadsheet_unique_schools', 0)|number_br }} escolas únicas</strong>
+                    Vínculos podem repetir uma mesma escola.
+                </div>
+                <div class="data-note">
+                    <strong>{{ metadata.get('spreadsheet_served_municipalities', 0)|number_br }} municípios consolidados</strong>
+                    O recorte muda conforme os filtros selecionados.
+                </div>
+                <div class="data-note">
+                    <strong>Totais automáticos</strong>
+                    Turmas e alunos são somados a partir das quatro etapas.
+                </div>
+            </div>
+        </section>
+
+        <section class="panel filter-panel" aria-label="Filtros do painel">
+            <form class="filters" action="{{ url_for('index') }}" method="get">
+                <div class="filter-core">
+                    <label>
+                        <span>Buscar</span>
+                        <input type="search" name="q" value="{{ filters.q }}"
+                               placeholder="Profissional, função, município ou AIS">
+                    </label>
+                    <label>
+                        <span>CRPM</span>
+                        <select name="crpm">
+                            <option value="">Todos</option>
+                            {% for option in filter_options.crpms %}
+                                <option value="{{ option }}" {% if filters.crpm == option %}selected{% endif %}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        <span>Município</span>
+                        <select name="municipality">
+                            <option value="">Todos</option>
+                            {% for option in filter_options.municipalities %}
+                                <option value="{{ option }}" {% if filters.municipality == option %}selected{% endif %}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+
+                <div id="advanced-filters" class="advanced-filters"
+                     {% if not advanced_filters_active %}data-initially-hidden{% endif %}>
+                    <div class="advanced-filter-grid">
+                        <label>
+                            <span>Ano</span>
+                            <select name="year">
+                                <option value="">Todos</option>
+                                {% for option in filter_options.years %}
+                                    <option value="{{ option }}" {% if filters.year == option %}selected{% endif %}>{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>
+                            <span>Função</span>
+                            <select name="role">
+                                <option value="">Todas</option>
+                                {% for option in filter_options.roles %}
+                                    <option value="{{ option }}" {% if filters.role == option %}selected{% endif %}>{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>
+                            <span>Posto/graduação</span>
+                            <select name="post_grad">
+                                <option value="">Todos</option>
+                                {% for option in filter_options.post_grads %}
+                                    <option value="{{ option }}" {% if filters.post_grad == option %}selected{% endif %}>{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>
+                            <span>AIS</span>
+                            <select name="ais">
+                                <option value="">Todas</option>
+                                {% for option in filter_options.ais %}
+                                    <option value="{{ option }}" {% if filters.ais == option %}selected{% endif %}>{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>
+                            <span>Etapa com atividade</span>
+                            <select name="stage">
+                                <option value="">Todas</option>
+                                {% for option in filter_options.stages %}
+                                    <option value="{{ option.value }}" {% if filters.stage == option.value %}selected{% endif %}>{{ option.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <div class="range-group">
+                            <span class="field-label">Faixa de alunos</span>
+                            <input type="number" name="students_min" min="0"
+                                   value="{{ filters.students_min if filters.students_min is not none else '' }}"
+                                   placeholder="Mínimo" aria-label="Quantidade mínima de alunos">
+                            <input type="number" name="students_max" min="0"
+                                   value="{{ filters.students_max if filters.students_max is not none else '' }}"
+                                   placeholder="Máximo" aria-label="Quantidade máxima de alunos">
+                        </div>
+                        <label>
+                            <span>Ordenar por</span>
+                            <select name="sort">
+                                {% for option in filter_options.sorts %}
+                                    <option value="{{ option.value }}" {% if filters.sort == option.value %}selected{% endif %}>{{ option.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>
+                            <span>Ordem</span>
+                            <select name="order">
+                                {% for option in filter_options.orders %}
+                                    <option value="{{ option.value }}" {% if filters.order == option.value %}selected{% endif %}>{{ option.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    {% if any_filters_active %}<a class="secondary-button" href="{{ url_for('index') }}">Limpar filtros</a>{% endif %}
+                    <button class="primary-button" type="submit">Aplicar filtros</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="indicators-panel" class="kpi-grid" aria-label="Indicadores principais">
+            <article class="kpi-card" style="--accent: var(--blue-600); --soft: #fbebe5">
+                <small>Alunos atendidos</small>
+                <strong class="kpi-value">{{ stats.total_students|number_br }}</strong>
+            </article>
+            <article class="kpi-card" style="--accent: var(--teal-600); --soft: #e7f2ee">
+                <small>Turmas</small>
+                <strong class="kpi-value">{{ stats.total_classes|number_br }}</strong>
+            </article>
+            <article class="kpi-card" style="--accent: var(--amber-600); --soft: #faf1dd">
+                <small>Vínculos com escolas</small>
+                <strong class="kpi-value">{{ stats.schools|number_br }}</strong>
+            </article>
+            <article class="kpi-card" style="--accent: var(--purple-600); --soft: #f2eaf1">
+                <small>Profissionais</small>
+                <strong class="kpi-value">{{ stats.instructors|number_br }}</strong>
+            </article>
+            <article class="kpi-card" style="--accent: #3e739d; --soft: #e9f0f5">
+                <small>Municípios</small>
+                <strong class="kpi-value">{{ stats.municipalities|number_br }}</strong>
+            </article>
+            <article class="kpi-card" style="--accent: #6d7440; --soft: #eff0e2">
+                <small>Média por turma</small>
+                <strong class="kpi-value">{{ average_students_per_class }}</strong>
+            </article>
+        </section>
+
+        <section id="charts-panel" class="dashboard-grid" aria-label="Gráficos explicativos">
+            <article class="panel chart-panel" style="--accent: var(--blue-600)">
+                <div class="panel-heading">
+                    <h2>Alunos por etapa</h2>
+                </div>
+                <div class="chart-list">
+                    {% for item in segments %}
+                        <div>
+                            <div class="chart-meta">
+                                <span>{{ item.label }}</span>
+                                <span>{{ item.value|number_br }} • {{ item.percentage }}%</span>
+                            </div>
+                            <div class="bar-track" aria-hidden="true">
+                                <div class="bar-value"
+                                     style="width: {{ item.percentage }}%; background: {{ item.color }}"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="panel chart-panel" style="--accent: #3e739d">
+                <div class="panel-heading">
+                    <h2>Municípios com mais alunos</h2>
+                </div>
+                {% if municipality_chart %}
+                    <div class="chart-list">
+                        {% for item in municipality_chart %}
+                            <div>
+                                <div class="chart-meta">
+                                    <span>{{ item.label }}</span>
+                                    <span>{{ item.value|number_br }}</span>
+                                </div>
+                                <div class="bar-track" aria-hidden="true">
+                                    <div class="bar-value" style="width: {{ item.percentage }}%"></div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">Nenhum dado para os filtros selecionados.</p>
+                {% endif %}
+            </article>
+
+            <article class="panel chart-panel insight-panel" style="--accent: var(--teal-600)">
+                <div class="panel-heading">
+                    <h2>Alunos por CRPM</h2>
+                </div>
+                <div class="chart-list">
+                    {% for item in crpm_chart %}
+                        <div>
+                            <div class="chart-meta">
+                                <span>{{ item.label }}</span>
+                                <span>{{ item.value|number_br }}</span>
+                            </div>
+                            <div class="bar-track" aria-hidden="true">
+                                <div class="bar-value"
+                                     style="width: {{ item.percentage }}%; background: var(--teal-600)"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </article>
+        </section>
+
+        <details id="record-form" class="panel record-editor" {% if show_form %}open{% endif %}>
+            <summary>
+                {% if form_mode == 'edit' %}
+                    Editar todas as colunas • registro #{{ form_record.id }}
+                {% else %}
+                    Novo atendimento
+                {% endif %}
+            </summary>
+            <form class="record-form"
+                  action="{% if form_mode == 'edit' %}{{ url_for('update_proerd_record', record_id=form_record.id) }}{% else %}{{ url_for('create_proerd_record') }}{% endif %}"
+                  method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <fieldset class="form-section">
+                    <legend>Identificação e território</legend>
+                    <div class="form-grid">
+                        <label class="field-wide">
+                            <span>Nome do profissional</span>
+                            <input type="text" name="instructor_name"
+                                   value="{{ form_record.instructor_name }}" maxlength="160" required>
+                        </label>
+                        <label>
+                            <span>Posto/graduação</span>
+                            <input type="text" name="post_grad" list="post-grad-options"
+                                   value="{{ form_record.post_grad }}" maxlength="30" required>
+                        </label>
+                        <label>
+                            <span>Função</span>
+                            <input type="text" name="role" list="role-options"
+                                   value="{{ form_record.role }}" maxlength="100" required>
+                        </label>
+                        <label class="field-wide">
+                            <span>Município atendido</span>
+                            <input type="text" name="municipality" list="municipality-options"
+                                   value="{{ form_record.municipality }}" maxlength="100" required>
+                        </label>
+                        <label>
+                            <span>CRPM</span>
+                            <input type="text" name="crpm" list="crpm-options"
+                                   value="{{ form_record.crpm }}" maxlength="30" required>
+                        </label>
+                        <label>
+                            <span>AIS</span>
+                            <input type="text" name="ais" list="ais-options"
+                                   value="{{ form_record.ais }}" maxlength="30" required>
+                        </label>
+                        <label>
+                            <span>Ano</span>
+                            <input type="number" name="year" min="2000" max="2100"
+                                   value="{{ form_record.year }}" required>
+                        </label>
+                        <label>
+                            <span>Escolas vinculadas</span>
+                            <input type="number" name="schools" min="0" max="1000000"
+                                   value="{{ form_record.schools }}" required>
+                        </label>
+                    </div>
+                    <datalist id="municipality-options">
+                        {% for option in filter_options.municipalities %}
+                            <option value="{{ option }}"></option>
+                        {% endfor %}
+                    </datalist>
+                    <datalist id="crpm-options">
+                        {% for option in filter_options.crpms %}
+                            <option value="{{ option }}"></option>
+                        {% endfor %}
+                    </datalist>
+                    <datalist id="post-grad-options">
+                        {% for option in filter_options.post_grads %}
+                            <option value="{{ option }}"></option>
+                        {% endfor %}
+                    </datalist>
+                    <datalist id="role-options">
+                        {% for option in filter_options.roles %}
+                            <option value="{{ option }}"></option>
+                        {% endfor %}
+                    </datalist>
+                    <datalist id="ais-options">
+                        {% for option in filter_options.ais %}
+                            <option value="{{ option }}"></option>
+                        {% endfor %}
+                    </datalist>
+                </fieldset>
+
+                <fieldset class="form-section">
+                    <legend>Turmas e alunos por etapa</legend>
+                    <div class="stage-grid">
+                        <div class="stage-card">
+                            <h4>PROERD Kids</h4>
+                            <div class="stage-fields">
+                                <label>
+                                    <span>Turmas</span>
+                                    <input type="number" name="classes_kids" min="0" max="1000000"
+                                           data-total="classes" value="{{ form_record.classes_kids }}" required>
+                                </label>
+                                <label>
+                                    <span>Alunos</span>
+                                    <input type="number" name="students_kids" min="0" max="1000000"
+                                           data-total="students" value="{{ form_record.students_kids }}" required>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="stage-card">
+                            <h4>5º ano</h4>
+                            <div class="stage-fields">
+                                <label>
+                                    <span>Turmas</span>
+                                    <input type="number" name="classes_fifth" min="0" max="1000000"
+                                           data-total="classes" value="{{ form_record.classes_fifth }}" required>
+                                </label>
+                                <label>
+                                    <span>Alunos</span>
+                                    <input type="number" name="students_fifth" min="0" max="1000000"
+                                           data-total="students" value="{{ form_record.students_fifth }}" required>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="stage-card">
+                            <h4>7º ano</h4>
+                            <div class="stage-fields">
+                                <label>
+                                    <span>Turmas</span>
+                                    <input type="number" name="classes_seventh" min="0" max="1000000"
+                                           data-total="classes" value="{{ form_record.classes_seventh }}" required>
+                                </label>
+                                <label>
+                                    <span>Alunos</span>
+                                    <input type="number" name="students_seventh" min="0" max="1000000"
+                                           data-total="students" value="{{ form_record.students_seventh }}" required>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="stage-card">
+                            <h4>Ensino Médio</h4>
+                            <div class="stage-fields">
+                                <label>
+                                    <span>Turmas</span>
+                                    <input type="number" name="classes_high_school" min="0" max="1000000"
+                                           data-total="classes" value="{{ form_record.classes_high_school }}" required>
+                                </label>
+                                <label>
+                                    <span>Alunos</span>
+                                    <input type="number" name="students_high_school" min="0" max="1000000"
+                                           data-total="students" value="{{ form_record.students_high_school }}" required>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="calculated-totals" aria-live="polite">
+                        <div class="total-pill">Total de turmas <strong id="form-total-classes">{{ form_record.total_classes }}</strong></div>
+                        <div class="total-pill">Total de alunos <strong id="form-total-students">{{ form_record.total_students }}</strong></div>
+                    </div>
+                </fieldset>
+
+                {% if form_mode == 'edit' %}
+                    <details class="system-fields">
+                        <summary>Campos automáticos e origem</summary>
+                        <div class="system-field-grid">
+                            <div class="system-field">
+                                <span>ID</span>
+                                <strong>{{ form_record.id }}</strong>
+                            </div>
+                            <div class="system-field">
+                                <span>Linha de origem</span>
+                                <strong>{{ form_record.source_row or 'Criado no sistema' }}</strong>
+                            </div>
+                            <div class="system-field">
+                                <span>Criado em</span>
+                                <strong>{{ form_record.created_at }}</strong>
+                            </div>
+                            <div class="system-field">
+                                <span>Atualizado em</span>
+                                <strong>{{ form_record.updated_at }}</strong>
+                            </div>
+                        </div>
+                    </details>
+                {% endif %}
+
+                <div class="form-actions">
+                    <button class="primary-button" type="submit">
+                        {% if form_mode == 'edit' %}Salvar todas as alterações{% else %}Cadastrar atendimento{% endif %}
+                    </button>
+                    {% if form_mode == 'edit' %}
+                        <a class="secondary-button" href="{{ url_for('index', **current_query) }}">Cancelar</a>
+                    {% endif %}
+                </div>
+            </form>
+        </details>
+
+        <section class="panel table-panel" aria-label="Tabela de atendimentos">
+            <div class="panel-heading">
+                <div>
+                    <h2>Atendimentos por profissional</h2>
+                </div>
+                <div class="table-heading-actions">
+                    <span class="result-count">{{ stats.record_count|number_br }} registros</span>
+                    {% if records %}
+                        <button class="secondary-button column-toggle js-only-control" type="button"
+                                id="column-toggle" aria-controls="records-table" aria-pressed="false">
+                            Todas as colunas
+                        </button>
+                        <button class="secondary-button js-only-control" type="button"
+                                id="details-toggle" aria-controls="records-table" aria-expanded="false">
+                            Expandir detalhes
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if records %}
+                <div class="table-scroll" tabindex="0" aria-label="Tabela rolável de atendimentos">
+                    <table id="records-table">
+                        <thead>
+                            <tr>
+                                <th class="compact-only" scope="col">Profissional</th>
+                                <th class="compact-only" scope="col">Função</th>
+                                <th class="compact-only" scope="col">Município</th>
+                                <th class="compact-only" scope="col">CRPM / AIS</th>
+                                <th class="compact-only" scope="col">Escolas</th>
+                                <th class="compact-only" scope="col">Alunos por etapa</th>
+                                <th class="compact-only" scope="col">Turmas</th>
+                                <th class="compact-only" scope="col">Alunos</th>
+
+                                <th class="full-only" scope="col">ID</th>
+                                <th class="full-only" scope="col">Linha origem</th>
+                                <th class="full-only" scope="col">Posto/grad.</th>
+                                <th class="full-only" scope="col">Profissional</th>
+                                <th class="full-only" scope="col">Função</th>
+                                <th class="full-only" scope="col">Município</th>
+                                <th class="full-only" scope="col">CRPM</th>
+                                <th class="full-only" scope="col">AIS</th>
+                                <th class="full-only" scope="col">Ano</th>
+                                <th class="full-only" scope="col">Escolas</th>
+                                <th class="full-only" scope="col">Kids • turmas</th>
+                                <th class="full-only" scope="col">Kids • alunos</th>
+                                <th class="full-only" scope="col">5º • turmas</th>
+                                <th class="full-only" scope="col">5º • alunos</th>
+                                <th class="full-only" scope="col">7º • turmas</th>
+                                <th class="full-only" scope="col">7º • alunos</th>
+                                <th class="full-only" scope="col">Médio • turmas</th>
+                                <th class="full-only" scope="col">Médio • alunos</th>
+                                <th class="full-only" scope="col">Total turmas</th>
+                                <th class="full-only" scope="col">Total alunos</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                                <tr class="record-main-row">
+                                    <td class="person-cell compact-only">
+                                        <strong>{{ record.instructor_name }}</strong>
+                                        <small>{{ record.post_grad }} • {{ record.year }}</small>
+                                    </td>
+                                    <td class="compact-only">{{ record.role }}</td>
+                                    <td class="location-cell compact-only">
+                                        <strong>{{ record.municipality }}</strong>
+                                        <small>Registro #{{ record.id }}</small>
+                                    </td>
+                                    <td class="compact-only">
+                                        {{ record.crpm }}
+                                        <small style="display:block;color:var(--slate-500)">{{ record.ais }}</small>
+                                    </td>
+                                    <td class="metric-cell compact-only">{{ record.schools|number_br }}</td>
+                                    <td class="compact-only">
+                                        <div class="stage-summary">
+                                            <span class="stage-chip">Kids {{ record.students_kids|number_br }}</span>
+                                            <span class="stage-chip">5º {{ record.students_fifth|number_br }}</span>
+                                            <span class="stage-chip">7º {{ record.students_seventh|number_br }}</span>
+                                            <span class="stage-chip">Médio {{ record.students_high_school|number_br }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="metric-cell compact-only">{{ record.total_classes|number_br }}</td>
+                                    <td class="metric-cell compact-only">{{ record.total_students|number_br }}</td>
+
+                                    <td class="metric-cell full-only">{{ record.id }}</td>
+                                    <td class="full-only">{{ record.source_row or 'Sistema' }}</td>
+                                    <td class="full-only">{{ record.post_grad }}</td>
+                                    <td class="person-cell full-only"><strong>{{ record.instructor_name }}</strong></td>
+                                    <td class="full-only">{{ record.role }}</td>
+                                    <td class="full-only">{{ record.municipality }}</td>
+                                    <td class="full-only">{{ record.crpm }}</td>
+                                    <td class="full-only">{{ record.ais }}</td>
+                                    <td class="metric-cell full-only">{{ record.year }}</td>
+                                    <td class="metric-cell full-only">{{ record.schools|number_br }}</td>
+                                    <td class="metric-cell full-only">{{ record.classes_kids|number_br }}</td>
+                                    <td class="metric-cell full-only">{{ record.students_kids|number_br }}</td>
+                                    <td class="metric-cell full-only">{{ record.classes_fifth|number_br }}</td>
+                                    <td class="metric-cell full-only">{{ record.students_fifth|number_br }}</td>
+                                    <td class="metric-cell full-only">{{ record.classes_seventh|number_br }}</td>
+                                    <td class="metric-cell full-only">{{ record.students_seventh|number_br }}</td>
+                                    <td class="metric-cell full-only">{{ record.classes_high_school|number_br }}</td>
+                                    <td class="metric-cell full-only">{{ record.students_high_school|number_br }}</td>
+                                    <td class="metric-cell full-only">{{ record.total_classes|number_br }}</td>
+                                    <td class="metric-cell full-only">{{ record.total_students|number_br }}</td>
+                                    <td>
+                                        <div class="row-actions">
+                                            <a class="text-button"
+                                               href="{{ url_for('index', edit=record.id, **current_query) }}#record-form">Editar tudo</a>
+                                            <button class="secondary-button js-only-control record-detail-toggle"
+                                                    type="button" data-record-target="record-details-{{ record.id }}"
+                                                    aria-controls="record-details-{{ record.id }}" aria-expanded="false">
+                                                Detalhes
+                                            </button>
+                                            <form action="{{ url_for('delete_proerd_record', record_id=record.id) }}"
+                                                  method="post"
+                                                  onsubmit="return confirm('Excluir este registro? Esta ação não pode ser desfeita.');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button class="danger-button" type="submit">Excluir</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr id="record-details-{{ record.id }}" class="record-detail-row" hidden>
+                                    <td colspan="21">
+                                        <div class="record-detail-panel">
+                                            <div class="record-detail-grid">
+                                                <div class="detail-item"><span>ID</span><strong>{{ record.id }}</strong></div>
+                                                <div class="detail-item"><span>Linha de origem</span><strong>{{ record.source_row or 'Criado no sistema' }}</strong></div>
+                                                <div class="detail-item"><span>Posto/graduação</span><strong>{{ record.post_grad }}</strong></div>
+                                                <div class="detail-item"><span>Profissional</span><strong>{{ record.instructor_name }}</strong></div>
+                                                <div class="detail-item"><span>Função</span><strong>{{ record.role }}</strong></div>
+                                                <div class="detail-item"><span>Município</span><strong>{{ record.municipality }}</strong></div>
+                                                <div class="detail-item"><span>CRPM</span><strong>{{ record.crpm }}</strong></div>
+                                                <div class="detail-item"><span>AIS</span><strong>{{ record.ais }}</strong></div>
+                                                <div class="detail-item"><span>Ano</span><strong>{{ record.year }}</strong></div>
+                                                <div class="detail-item"><span>Escolas</span><strong>{{ record.schools|number_br }}</strong></div>
+                                                <div class="detail-item"><span>Kids • turmas</span><strong>{{ record.classes_kids|number_br }}</strong></div>
+                                                <div class="detail-item"><span>Kids • alunos</span><strong>{{ record.students_kids|number_br }}</strong></div>
+                                                <div class="detail-item"><span>5º ano • turmas</span><strong>{{ record.classes_fifth|number_br }}</strong></div>
+                                                <div class="detail-item"><span>5º ano • alunos</span><strong>{{ record.students_fifth|number_br }}</strong></div>
+                                                <div class="detail-item"><span>7º ano • turmas</span><strong>{{ record.classes_seventh|number_br }}</strong></div>
+                                                <div class="detail-item"><span>7º ano • alunos</span><strong>{{ record.students_seventh|number_br }}</strong></div>
+                                                <div class="detail-item"><span>Ensino Médio • turmas</span><strong>{{ record.classes_high_school|number_br }}</strong></div>
+                                                <div class="detail-item"><span>Ensino Médio • alunos</span><strong>{{ record.students_high_school|number_br }}</strong></div>
+                                                <div class="detail-item"><span>Total de turmas</span><strong>{{ record.total_classes|number_br }}</strong></div>
+                                                <div class="detail-item"><span>Total de alunos</span><strong>{{ record.total_students|number_br }}</strong></div>
+                                                <div class="detail-item"><span>Criado em</span><strong>{{ record.created_at }}</strong></div>
+                                                <div class="detail-item"><span>Atualizado em</span><strong>{{ record.updated_at }}</strong></div>
+                                            </div>
+                                            <div class="record-detail-actions">
+                                                <a class="primary-button"
+                                                   href="{{ url_for('index', edit=record.id, **current_query) }}#record-form">
+                                                    Editar todas as colunas
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <nav class="pagination" aria-label="Paginação">
+                    <span>Página {{ page }} de {{ page_count }}</span>
+                    <div class="pagination-actions">
+                        {% if page > 1 %}
+                            <a class="pagination-link"
+                               href="{{ url_for('index', page=page-1, **filter_query) }}">
+                                ← Anterior
+                            </a>
+                        {% endif %}
+                        {% if page < page_count %}
+                            <a class="pagination-link"
+                               href="{{ url_for('index', page=page+1, **filter_query) }}">
+                                Próxima →
+                            </a>
+                        {% endif %}
+                    </div>
+                </nav>
+            {% else %}
+                <div class="empty-state">
+                    <strong>Nenhum atendimento encontrado.</strong>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            document.querySelectorAll("[data-toggle-target]").forEach((button) => {
+                const target = document.getElementById(button.dataset.toggleTarget);
+                if (!target) return;
+
+                const startsHidden = target.hasAttribute("data-initially-hidden");
+                target.removeAttribute("data-initially-hidden");
+                target.hidden = startsHidden;
+                button.setAttribute("aria-expanded", String(!startsHidden));
+
+                button.addEventListener("click", () => {
+                    target.hidden = !target.hidden;
+                    button.setAttribute("aria-expanded", String(!target.hidden));
+                });
+            });
+
+            const recordsTable = document.getElementById("records-table");
+            const columnToggle = document.getElementById("column-toggle");
+            const detailCells = Array.from(
+                document.querySelectorAll(".record-detail-row > td")
+            );
+
+            function setDetailColspan(showAll) {
+                detailCells.forEach((cell) => {
+                    cell.colSpan = showAll ? 21 : 9;
+                });
+            }
+
+            setDetailColspan(false);
+            if (recordsTable && columnToggle) {
+                columnToggle.addEventListener("click", () => {
+                    const showAll = recordsTable.classList.toggle("show-all-columns");
+                    setDetailColspan(showAll);
+                    columnToggle.setAttribute("aria-pressed", String(showAll));
+                    columnToggle.textContent = showAll ? "Visão compacta" : "Todas as colunas";
+                });
+            }
+
+            const detailButtons = Array.from(
+                document.querySelectorAll("[data-record-target]")
+            );
+            const detailsToggle = document.getElementById("details-toggle");
+
+            function setRecordDetail(button, expanded) {
+                const target = document.getElementById(button.dataset.recordTarget);
+                if (!target) return;
+                target.hidden = !expanded;
+                button.setAttribute("aria-expanded", String(expanded));
+                button.textContent = expanded ? "Recolher" : "Detalhes";
+            }
+
+            detailButtons.forEach((button) => {
+                button.addEventListener("click", () => {
+                    setRecordDetail(button, button.getAttribute("aria-expanded") !== "true");
+                    syncGlobalDetailsButton();
+                });
+            });
+
+            function syncGlobalDetailsButton() {
+                if (!detailsToggle) return;
+                const allExpanded = detailButtons.length > 0 && detailButtons.every(
+                    (button) => button.getAttribute("aria-expanded") === "true"
+                );
+                detailsToggle.setAttribute("aria-expanded", String(allExpanded));
+                detailsToggle.textContent = allExpanded
+                    ? "Recolher detalhes"
+                    : "Expandir detalhes";
+            }
+
+            if (detailsToggle && detailButtons.length) {
+                detailsToggle.addEventListener("click", () => {
+                    const expand = detailButtons.some(
+                        (button) => button.getAttribute("aria-expanded") !== "true"
+                    );
+                    detailButtons.forEach((button) => setRecordDetail(button, expand));
+                    syncGlobalDetailsButton();
+                });
+            }
+
+            const form = document.querySelector(".record-form");
+            if (form) {
+                function sumInputs(kind) {
+                    return Array.from(form.querySelectorAll(`[data-total="${kind}"]`))
+                        .reduce((total, input) => total + Math.max(0, Number(input.value) || 0), 0);
+                }
+
+                function updateCalculatedTotals() {
+                    document.getElementById("form-total-classes").textContent =
+                        sumInputs("classes").toLocaleString("pt-BR");
+                    document.getElementById("form-total-students").textContent =
+                        sumInputs("students").toLocaleString("pt-BR");
+                }
+
+                form.querySelectorAll("[data-total]").forEach((input) => {
+                    input.addEventListener("input", updateCalculatedTotals);
+                });
+                updateCalculatedTotals();
+            }
+
+            if (window.location.hash === "#record-form") {
+                document.getElementById("record-form").open = true;
+            }
+        }());
+    </script>
+</body>
+</html>

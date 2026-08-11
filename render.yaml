@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: painel-proerd-docker
+    runtime: docker
+    plan: standard
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    # Ative "commit" somente depois que a migracao inicial for conferida.
+    autoDeployTrigger: off
+    envVars:
+      - key: DATABASE_URL
+        # Informe a Internal Database URL de um PostgreSQL ja migrado.
+        sync: false
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: APP_USERNAME
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: APP_COOKIE_SECURE
+        value: "1"
+      - key: FLASK_DEBUG
+        value: "0"

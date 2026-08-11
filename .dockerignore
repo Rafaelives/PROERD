@@ -1,0 +1,13 @@
+# Contexto fechado: novos arquivos nao entram na imagem por acidente.
+**
+
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!app.py
+!proerd_data.py
+!migrate_sqlite_to_postgres.py
+!templates/
+!templates/**
+!static/
+!static/**

@@ -1,0 +1,84 @@
+name: painel-proerd-local
+
+x-app-image: &app-image
+  image: painel-proerd:local
+  build:
+    context: .
+    dockerfile: Dockerfile
+
+x-database-url: &database-url
+  DATABASE_URL: >-
+    postgresql://${POSTGRES_USER:?Defina POSTGRES_USER no arquivo .env}:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}@db:5432/${POSTGRES_DB:?Defina POSTGRES_DB no arquivo .env}
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:?Defina POSTGRES_DB no arquivo .env}"
+      POSTGRES_USER: "${POSTGRES_USER:?Defina POSTGRES_USER no arquivo .env}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - backend
+
+  migrate:
+    <<: *app-image
+    environment:
+      <<: *database-url
+    command:
+      - python
+      - migrate_sqlite_to_postgres.py
+      - --ensure
+    volumes:
+      - type: bind
+        source: ./instance
+        target: /app/instance
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - backend
+
+  app:
+    <<: *app-image
+    environment:
+      <<: *database-url
+      APP_SECRET_KEY: "${APP_SECRET_KEY:?Defina APP_SECRET_KEY no arquivo .env}"
+      APP_USERNAME: "${APP_USERNAME:?Defina APP_USERNAME no arquivo .env}"
+      APP_PASSWORD: "${APP_PASSWORD:?Defina APP_PASSWORD no arquivo .env}"
+      APP_COOKIE_SECURE: "${APP_COOKIE_SECURE:-0}"
+      FLASK_DEBUG: "0"
+      PORT: "10000"
+      WEB_CONCURRENCY: "${GUNICORN_WORKERS:-2}"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:10000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    stop_grace_period: 20s
+    networks:
+      - backend
+
+volumes:
+  postgres_data:
+
+networks:
+  backend:
+    driver: bridge

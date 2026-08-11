@@ -1,0 +1,41 @@
+# Sistema operacional e editores
+.DS_Store
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Configuracao local e segredos
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Estado local e dados persistentes
+instance/*
+!instance/.gitkeep
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.xls
+*.xlsx
+
+# Logs
+*.log
