@@ -37,7 +37,7 @@ app.config.from_mapping(
     # Defina APP_SECRET_KEY no ambiente para manter as sessões entre reinícios.
     SECRET_KEY=os.getenv("APP_SECRET_KEY") or secrets.token_hex(32),
     AUTH_USERNAME=os.getenv("APP_USERNAME", "admin"),
-    AUTH_PASSWORD=os.getenv("APP_PASSWORD", "1234"),
+    AUTH_PASSWORD=os.getenv("APP_PASSWORD", ""),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.getenv("APP_COOKIE_SECURE", "0") == "1",
