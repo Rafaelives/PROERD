@@ -6,8 +6,11 @@
 !requirements.txt
 !app.py
 !proerd_data.py
+!proerd_map.py
 !migrate_sqlite_to_postgres.py
 !templates/
 !templates/**
 !static/
 !static/**
+!map_data/
+!map_data/**

@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mapa territorial e indicadores dos atendimentos PROERD no Ceará">
+    <title>Mapa territorial • Painel PROERD</title>
+    <style>
+        :root {
+            --navy-950: #17232d;
+            --navy-900: #223442;
+            --navy-800: #345064;
+            --blue-700: #8f3522;
+            --blue-600: #b65034;
+            --blue-100: #fae8e1;
+            --teal-700: #246554;
+            --teal-600: #2e7766;
+            --teal-100: #dfeee9;
+            --amber-700: #966315;
+            --amber-600: #b77b19;
+            --amber-100: #f8edcf;
+            --purple-600: #70556f;
+            --purple-100: #eee6ee;
+            --sky-600: #3e739d;
+            --sky-100: #e9f0f5;
+            --olive-600: #6d7440;
+            --olive-100: #eff0e2;
+            --slate-900: #222d33;
+            --slate-700: #4b5b62;
+            --slate-500: #5f6c72;
+            --slate-300: #cbd2d1;
+            --slate-200: #e2e5e2;
+            --slate-100: #f0f1ed;
+            --surface: #ffffff;
+            --shadow: 0 12px 32px rgba(31, 47, 54, 0.075);
+            --radius-lg: 12px;
+            --radius-md: 9px;
+            --radius-sm: 6px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-width: 320px;
+            margin: 0;
+            color: var(--slate-900);
+            background:
+                radial-gradient(circle at 7% 0%, rgba(196, 91, 59, 0.07), transparent 28rem),
+                radial-gradient(circle at 96% 14%, rgba(46, 119, 102, 0.07), transparent 24rem),
+                #f6f3ec;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+            line-height: 1.5;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        :where(a, button, summary, iframe):focus-visible {
+            outline: 3px solid #d88b62;
+            outline-offset: 3px;
+        }
+
+        .skip-link {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 100;
+            padding: 9px 13px;
+            color: #fff;
+            background: var(--navy-950);
+            border-radius: var(--radius-sm);
+            transform: translateY(-160%);
+        }
+
+        .skip-link:focus {
+            transform: translateY(0);
+        }
+
+        .visually-hidden {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            color: #fff;
+            background:
+                radial-gradient(circle at 78% -100%, rgba(255, 255, 255, 0.18), transparent 38%),
+                linear-gradient(112deg, #17232d, #2d4657 65%, #365768);
+            border-bottom: 3px solid #d48155;
+            box-shadow: 0 8px 24px rgba(23, 35, 45, 0.18);
+        }
+
+        .topbar-inner {
+            width: min(1440px, calc(100% - 40px));
+            min-height: 68px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 22px;
+        }
+
+        .brand-group,
+        .account,
+        .brand,
+        .back-link {
+            display: flex;
+            align-items: center;
+        }
+
+        .brand-group {
+            min-width: 0;
+            gap: 18px;
+        }
+
+        .brand {
+            gap: 12px;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            flex: 0 0 auto;
+            place-items: center;
+            border-radius: 6px;
+            color: #fff;
+            background: linear-gradient(135deg, #d77951, #b64930);
+            box-shadow: 0 6px 16px rgba(12, 24, 32, 0.24);
+            font-size: 0.78rem;
+            font-weight: 900;
+        }
+
+        .back-link {
+            min-height: 38px;
+            gap: 7px;
+            padding: 0 11px;
+            color: #edf3f2;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .back-link:hover,
+        .logout-button:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .account {
+            gap: 12px;
+        }
+
+        .account-name {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 9px;
+            color: #e8eeec;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 7px;
+            font-size: 0.82rem;
+        }
+
+        .account-name strong {
+            color: #fff;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-button {
+            min-height: 38px;
+            padding: 0 15px;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        main {
+            width: min(1440px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 26px 0 52px;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 16px;
+            padding: 24px 28px;
+            background: linear-gradient(110deg, rgba(255, 255, 255, 0.98), rgba(252, 248, 241, 0.98));
+            border: 1px solid rgba(158, 64, 40, 0.16);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 5px;
+            background: linear-gradient(180deg, var(--blue-600), var(--amber-600), var(--teal-600));
+        }
+
+        .eyebrow {
+            margin: 0 0 7px;
+            color: var(--blue-700);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 0;
+            color: var(--navy-900);
+            font-size: clamp(1.7rem, 3vw, 2.5rem);
+            line-height: 1.08;
+            letter-spacing: -0.035em;
+        }
+
+        .hero-description {
+            max-width: 760px;
+            margin: 10px 0 0;
+            color: var(--slate-700);
+            font-size: 0.94rem;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            color: var(--teal-700);
+            background: var(--teal-100);
+            border: 1px solid rgba(46, 119, 102, 0.2);
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .hero-badge::before {
+            width: 8px;
+            height: 8px;
+            content: "";
+            background: var(--teal-600);
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(46, 119, 102, 0.13);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 126px;
+            padding: 18px;
+            background: var(--surface);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow);
+        }
+
+        .kpi-card::before {
+            position: absolute;
+            inset: 0 0 auto;
+            height: 4px;
+            content: "";
+            background: var(--accent);
+        }
+
+        .kpi-card small {
+            display: block;
+            min-height: 2.6em;
+            color: var(--slate-500);
+            font-size: 0.76rem;
+            font-weight: 750;
+            letter-spacing: 0.025em;
+            line-height: 1.3;
+            text-transform: uppercase;
+        }
+
+        .kpi-value {
+            display: block;
+            margin-top: 8px;
+            color: var(--accent);
+            font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+            line-height: 1;
+            letter-spacing: -0.04em;
+        }
+
+        .kpi-note {
+            display: block;
+            margin-top: 8px;
+            color: var(--slate-500);
+            font-size: 0.72rem;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .panel-heading h2,
+        .panel-heading h3 {
+            margin: 0;
+            color: var(--navy-900);
+            font-size: 1.05rem;
+            line-height: 1.25;
+        }
+
+        .panel-heading p {
+            max-width: 760px;
+            margin: 5px 0 0;
+            color: var(--slate-500);
+            font-size: 0.82rem;
+        }
+
+        .map-panel {
+            margin-bottom: 16px;
+            padding: 18px;
+        }
+
+        .map-actions {
+            flex: 0 0 auto;
+        }
+
+        .secondary-link {
+            display: inline-flex;
+            min-height: 38px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 13px;
+            color: var(--slate-700);
+            background: #fff;
+            border: 1px solid var(--slate-300);
+            border-radius: var(--radius-sm);
+            font-size: 0.79rem;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .secondary-link:hover {
+            color: var(--blue-700);
+            border-color: var(--blue-600);
+        }
+
+        .map-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 270px;
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        .map-frame-wrap {
+            min-height: 610px;
+            overflow: hidden;
+            background: var(--slate-100);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-md);
+        }
+
+        .map-frame {
+            display: block;
+            width: 100%;
+            height: 610px;
+            border: 0;
+        }
+
+        .map-sidebar {
+            display: grid;
+            align-content: start;
+            gap: 12px;
+        }
+
+        .map-help,
+        .map-legend,
+        .geocode-card {
+            padding: 15px;
+            background: #fbfbf8;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-md);
+        }
+
+        .map-sidebar h3 {
+            margin: 0 0 10px;
+            color: var(--navy-900);
+            font-size: 0.86rem;
+        }
+
+        .map-help p,
+        .geocode-card p {
+            margin: 0;
+            color: var(--slate-700);
+            font-size: 0.78rem;
+        }
+
+        .legend-list,
+        .geocode-list,
+        .source-list {
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        .legend-list,
+        .geocode-list {
+            display: grid;
+            gap: 9px;
+        }
+
+        .legend-item,
+        .geocode-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            color: var(--slate-700);
+            font-size: 0.76rem;
+        }
+
+        .legend-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .swatch {
+            width: 16px;
+            height: 12px;
+            flex: 0 0 auto;
+            border: 2px solid var(--navy-800);
+            border-radius: 3px;
+            background: transparent;
+        }
+
+        .swatch.active {
+            border-color: var(--blue-700);
+            background: linear-gradient(90deg, #edb08b, #8f3522);
+        }
+
+        .swatch.inactive {
+            border-color: #c5a66b;
+            background: #ead9b6;
+        }
+
+        .swatch.geocoded,
+        .swatch.approximate {
+            width: 11px;
+            height: 11px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px rgba(34, 45, 51, 0.3);
+        }
+
+        .swatch.geocoded {
+            background: var(--teal-600);
+        }
+
+        .swatch.approximate {
+            background: var(--amber-600);
+        }
+
+        .geocode-item strong {
+            color: var(--navy-900);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .chart-panel {
+            min-width: 0;
+            padding: 20px;
+        }
+
+        .chart-list {
+            display: grid;
+            gap: 13px;
+        }
+
+        .chart-row {
+            min-width: 0;
+        }
+
+        .chart-meta {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 5px;
+            color: var(--slate-700);
+            font-size: 0.78rem;
+        }
+
+        .chart-meta span:first-child {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            font-weight: 750;
+        }
+
+        .chart-meta span:last-child {
+            flex: 0 0 auto;
+            color: var(--navy-900);
+            font-variant-numeric: tabular-nums;
+            font-weight: 800;
+        }
+
+        .bar-track {
+            height: 8px;
+            overflow: hidden;
+            background: var(--slate-100);
+            border-radius: 999px;
+        }
+
+        .bar-value {
+            display: block;
+            height: 100%;
+            min-width: 2px;
+            border-radius: inherit;
+            background: var(--bar-color, var(--blue-600));
+        }
+
+        .chart-detail {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            margin-top: 6px;
+            color: var(--slate-500);
+            font-size: 0.7rem;
+        }
+
+        .chart-detail strong {
+            color: var(--slate-700);
+            font-weight: 750;
+        }
+
+        .empty-state {
+            padding: 24px;
+            color: var(--slate-500);
+            background: var(--slate-100);
+            border-radius: var(--radius-md);
+            text-align: center;
+            font-size: 0.84rem;
+        }
+
+        .methodology {
+            display: grid;
+            grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr);
+            gap: 18px;
+            margin-bottom: 16px;
+            padding: 20px;
+            border-left: 5px solid var(--amber-600);
+        }
+
+        .methodology h2,
+        .sources h3 {
+            margin: 0 0 8px;
+            color: var(--navy-900);
+            font-size: 1rem;
+        }
+
+        .methodology p {
+            margin: 0;
+            color: var(--slate-700);
+            font-size: 0.84rem;
+        }
+
+        .methodology p + p {
+            margin-top: 8px;
+        }
+
+        .methodology strong {
+            color: var(--amber-700);
+        }
+
+        .sources {
+            padding-left: 18px;
+            border-left: 1px solid var(--slate-200);
+        }
+
+        .source-list {
+            display: grid;
+            gap: 7px;
+            color: var(--slate-700);
+            font-size: 0.78rem;
+        }
+
+        .source-list li {
+            position: relative;
+            padding-left: 13px;
+        }
+
+        .source-list li::before {
+            position: absolute;
+            top: 0.6em;
+            left: 0;
+            width: 5px;
+            height: 5px;
+            content: "";
+            background: var(--blue-600);
+            border-radius: 50%;
+        }
+
+        .table-panel {
+            padding: 20px;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-md);
+        }
+
+        table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        caption {
+            padding: 12px 14px;
+            color: var(--slate-500);
+            background: #fbfbf8;
+            border-bottom: 1px solid var(--slate-200);
+            text-align: left;
+            font-size: 0.75rem;
+        }
+
+        th,
+        td {
+            padding: 11px 13px;
+            border-bottom: 1px solid var(--slate-200);
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--navy-900);
+            background: var(--slate-100);
+            font-size: 0.72rem;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        th:first-child,
+        td:first-child {
+            text-align: left;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        tbody tr:hover {
+            background: #fcfaf5;
+        }
+
+        td:first-child {
+            color: var(--navy-900);
+            font-weight: 750;
+        }
+
+        td:not(:first-child) {
+            font-variant-numeric: tabular-nums;
+        }
+
+        footer {
+            margin-top: 18px;
+            color: var(--slate-500);
+            text-align: center;
+            font-size: 0.73rem;
+        }
+
+        @media (max-width: 1220px) {
+            .kpi-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .map-layout {
+                grid-template-columns: minmax(0, 1fr) 235px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .topbar-inner,
+            main {
+                width: min(1440px, calc(100% - 24px));
+            }
+
+            .brand-group {
+                gap: 10px;
+            }
+
+            .brand > span:last-child,
+            .account-name {
+                display: none;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-badge {
+                justify-self: start;
+            }
+
+            .map-layout,
+            .methodology {
+                grid-template-columns: 1fr;
+            }
+
+            .map-sidebar {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .sources {
+                padding: 16px 0 0;
+                border-top: 1px solid var(--slate-200);
+                border-left: 0;
+            }
+
+            .map-frame-wrap,
+            .map-frame {
+                min-height: 540px;
+                height: 540px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .topbar-inner {
+                min-height: 62px;
+            }
+
+            .brand-mark {
+                width: 34px;
+                height: 34px;
+            }
+
+            .back-link {
+                min-height: 34px;
+                padding: 0 9px;
+            }
+
+            .back-label {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+            }
+
+            .logout-button {
+                min-height: 34px;
+                padding: 0 11px;
+            }
+
+            main {
+                padding-top: 16px;
+            }
+
+            .hero,
+            .map-panel,
+            .chart-panel,
+            .methodology,
+            .table-panel {
+                padding: 17px;
+            }
+
+            .kpi-grid,
+            .dashboard-grid,
+            .map-sidebar {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-card {
+                min-height: 105px;
+            }
+
+            .kpi-card small {
+                min-height: auto;
+            }
+
+            .panel-heading {
+                display: block;
+            }
+
+            .map-actions {
+                margin-top: 12px;
+            }
+
+            .map-frame-wrap,
+            .map-frame {
+                min-height: 480px;
+                height: 480px;
+            }
+
+            .chart-meta {
+                align-items: flex-start;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+        }
+
+        @media print {
+            .topbar,
+            .map-actions,
+            .skip-link {
+                display: none;
+            }
+
+            body {
+                background: #fff;
+            }
+
+            main {
+                width: 100%;
+                padding: 0;
+            }
+
+            .panel,
+            .hero,
+            .kpi-card {
+                box-shadow: none;
+            }
+
+            .map-frame-wrap {
+                min-height: 420px;
+            }
+
+            .map-frame {
+                height: 420px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#conteudo-principal">Ir para o conteúdo principal</a>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand-group">
+                <div class="brand" aria-label="Painel PROERD">
+                    <span class="brand-mark" aria-hidden="true">P</span>
+                    <span>Painel PROERD</span>
+                </div>
+                <a class="back-link" href="{{ url_for('index') }}">
+                    <span aria-hidden="true">←</span>
+                    <span class="back-label">Voltar ao painel</span>
+                </a>
+            </div>
+            <div class="account">
+                <span class="account-name">Sessão de&nbsp;<strong>{{ username }}</strong></span>
+                <form class="logout-form" action="{{ url_for('logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="logout-button" type="submit">Sair</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main id="conteudo-principal">
+        <section class="hero" aria-labelledby="page-title">
+            <div>
+                <p class="eyebrow">PROERD • Inteligência territorial</p>
+                <h1 id="page-title">Mapa de cobertura no Ceará</h1>
+                <p class="hero-description">
+                    Municípios atendidos, escolas vinculadas e endereços mapeados em uma leitura
+                    territorial dos dados consolidados do programa.
+                </p>
+            </div>
+            <span class="hero-badge">{{ stats.active_municipalities|number_br }} municípios com atividade</span>
+        </section>
+
+        <section class="kpi-grid" aria-label="Indicadores territoriais principais">
+            <article class="kpi-card" style="--accent: var(--blue-600)">
+                <small>Municípios atendidos</small>
+                <strong class="kpi-value">{{ stats.served_municipalities|number_br }}</strong>
+                <span class="kpi-note">{{ stats.active_municipalities|number_br }} com atividade registrada</span>
+            </article>
+            <article class="kpi-card" style="--accent: var(--amber-600)">
+                <small>Escolas consolidadas</small>
+                <strong class="kpi-value">{{ stats.consolidated_schools|number_br }}</strong>
+                <span class="kpi-note">Contagem municipal sem duplicidade</span>
+            </article>
+            <article class="kpi-card" style="--accent: var(--teal-600)">
+                <small>Endereços mapeados</small>
+                <strong class="kpi-value">{{ stats.mapped_addresses|number_br }}</strong>
+                <span class="kpi-note">{{ stats.school_links|number_br }} vínculos escola–instrutor</span>
+            </article>
+            <article class="kpi-card" style="--accent: var(--sky-600)">
+                <small>Alunos consolidados</small>
+                <strong class="kpi-value">{{ stats.total_students|number_br }}</strong>
+                <span class="kpi-note">Snapshot municipal da planilha</span>
+            </article>
+            <article class="kpi-card" style="--accent: var(--purple-600)">
+                <small>Instrutores</small>
+                <strong class="kpi-value">{{ stats.instructors|number_br }}</strong>
+                <span class="kpi-note">{{ stats.linked_instructors|number_br }} ligados a endereços</span>
+            </article>
+            <article class="kpi-card" style="--accent: var(--olive-600)">
+                <small>Média de alunos por escola</small>
+                <strong class="kpi-value">{{ stats.students_per_school }}</strong>
+                <span class="kpi-note">Razão entre totais consolidados</span>
+            </article>
+        </section>
+
+        <section class="panel map-panel" aria-labelledby="map-title">
+            <div class="panel-heading">
+                <div>
+                    <h2 id="map-title">Distribuição territorial</h2>
+                    <p>
+                        Passe o ponteiro ou clique em um município para consultar os totais;
+                        aproxime o mapa para explorar os endereços escolares.
+                    </p>
+                </div>
+                <div class="map-actions">
+                    <a class="secondary-link" href="{{ map_url }}" target="_blank" rel="noopener">
+                        Abrir mapa em tela inteira&nbsp;<span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="map-layout">
+                <div class="map-frame-wrap">
+                    <iframe class="map-frame"
+                            src="{{ map_url }}"
+                            title="Mapa interativo dos municípios e endereços escolares atendidos pelo PROERD no Ceará"
+                            loading="lazy"
+                            referrerpolicy="same-origin"
+                            sandbox="allow-scripts allow-popups"
+                            allowfullscreen></iframe>
+                </div>
+
+                <aside class="map-sidebar" aria-label="Legenda e orientações do mapa">
+                    <section class="map-help">
+                        <h3>Como explorar</h3>
+                        <p>
+                            Use os controles do mapa para ampliar, mover e alternar camadas. Os limites
+                            municipais exibem dicas ao passar o ponteiro; as bolhas identificam escolas.
+                        </p>
+                    </section>
+
+                    <section class="map-legend" aria-labelledby="legend-title">
+                        <h3 id="legend-title">Legenda</h3>
+                        <ul class="legend-list">
+                            <li class="legend-item">
+                                <span class="legend-label"><span class="swatch"></span>Limite municipal</span>
+                            </li>
+                            <li class="legend-item">
+                                <span class="legend-label"><span class="swatch active"></span>Atividade atual: mais alunos = mais escuro</span>
+                            </li>
+                            <li class="legend-item">
+                                <span class="legend-label"><span class="swatch inactive"></span>Cadastro sem atividade</span>
+                            </li>
+                            <li class="legend-item">
+                                <span class="legend-label"><span class="swatch geocoded"></span>Endereço geocodificado</span>
+                            </li>
+                            <li class="legend-item">
+                                <span class="legend-label"><span class="swatch approximate"></span>Posição aproximada</span>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section class="geocode-card" aria-labelledby="geocode-title">
+                        <h3 id="geocode-title">Qualidade da localização</h3>
+                        <ul class="geocode-list">
+                            <li class="geocode-item"><span>Geocodificados</span><strong>{{ geocode_stats.geocoded|number_br }}</strong></li>
+                            <li class="geocode-item"><span>Aproximados</span><strong>{{ geocode_stats.approximate|number_br }}</strong></li>
+                            <li class="geocode-item"><span>Total exibido</span><strong>{{ geocode_stats.total|number_br }}</strong></li>
+                        </ul>
+                    </section>
+                </aside>
+            </div>
+        </section>
+
+        <section class="dashboard-grid" aria-label="Gráficos explicativos">
+            <article class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Municípios com mais alunos</h2>
+                        <p>Compara o snapshot consolidado de alunos, escolas e instrutores vinculados.</p>
+                    </div>
+                </div>
+                {% if municipality_chart %}
+                    <div class="chart-list">
+                        {% for item in municipality_chart %}
+                            <div class="chart-row">
+                                <div class="chart-meta">
+                                    <span>{{ item.label }}</span>
+                                    <span>{{ item.students|number_br }} alunos</span>
+                                </div>
+                                <div class="bar-track" aria-hidden="true">
+                                    <span class="bar-value" style="width: {{ item.percentage }}%; --bar-color: var(--blue-600)"></span>
+                                </div>
+                                <div class="chart-detail">
+                                    <span><strong>{{ item.schools|number_br }}</strong> escolas</span>
+                                    <span><strong>{{ item.instructors|number_br }}</strong> instrutores</span>
+                                    <span><strong>{{ item.students_per_school }}</strong> alunos/escola</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">Não há dados municipais para exibir.</p>
+                {% endif %}
+            </article>
+
+            <article class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Endereços escolares por instrutor</h2>
+                        <p>Quantidade de endereços vinculados por profissional, com identificadores anonimizados.</p>
+                    </div>
+                </div>
+                {% if instructor_chart %}
+                    <div class="chart-list">
+                        {% for item in instructor_chart %}
+                            <div class="chart-row">
+                                <div class="chart-meta">
+                                    <span>{{ item.label }}</span>
+                                    <span>{{ item.schools|number_br }} escolas</span>
+                                </div>
+                                <div class="bar-track" aria-hidden="true">
+                                    <span class="bar-value" style="width: {{ item.percentage }}%; --bar-color: var(--teal-600)"></span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">Não há vínculos de instrutores para exibir.</p>
+                {% endif %}
+            </article>
+
+            <article class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Instrutores por endereço escolar</h2>
+                        <p>Distribuição dos endereços mapeados conforme a quantidade de instrutores distintos.</p>
+                    </div>
+                </div>
+                {% if instructor_distribution %}
+                    <div class="chart-list">
+                        {% for item in instructor_distribution %}
+                            <div class="chart-row">
+                                <div class="chart-meta">
+                                    <span>{{ item.label }}</span>
+                                    <span>{{ item.value|number_br }} endereços</span>
+                                </div>
+                                <div class="bar-track" aria-hidden="true">
+                                    <span class="bar-value" style="width: {{ item.percentage }}%; --bar-color: var(--purple-600)"></span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">Não há distribuição de vínculos para exibir.</p>
+                {% endif %}
+                <div class="chart-detail" style="margin-top: 16px">
+                    <span>Média geral: <strong>{{ stats.links_per_mapped_address }}</strong> vínculos por endereço mapeado</span>
+                    <span><strong>{{ stats.students_per_instructor }}</strong> alunos por instrutor</span>
+                </div>
+            </article>
+
+            <article class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Alunos por etapa</h2>
+                        <p>Registros atuais do banco: {{ stats.current_students|number_br }} alunos no total.</p>
+                    </div>
+                </div>
+                {% if segments %}
+                    <div class="chart-list">
+                        {% for item in segments %}
+                            <div class="chart-row">
+                                <div class="chart-meta">
+                                    <span>{{ item.label }}</span>
+                                    <span>{{ item.value|number_br }} • {{ item.percentage }}%</span>
+                                </div>
+                                <div class="bar-track" aria-hidden="true">
+                                    <span class="bar-value" style="width: {{ item.percentage }}%; --bar-color: {{ item.color }}"></span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">Não há dados por etapa para exibir.</p>
+                {% endif %}
+            </article>
+        </section>
+
+        <aside class="panel methodology" aria-labelledby="methodology-title">
+            <div>
+                <h2 id="methodology-title">Como interpretar os indicadores</h2>
+                <p>
+                    <strong>Alunos por escola é uma média consolidada:</strong> divide-se o total de
+                    alunos do município pelo total consolidado de escolas. O resultado não representa
+                    matrículas individualizadas em cada unidade.
+                </p>
+                <p>
+                    Os totais de alunos associados aos instrutores se repetem a cada vínculo com uma
+                    escola na aba de endereços. Por isso, eles <strong>não são somados nessa aba</strong>;
+                    o painel usa os totais municipais consolidados e contagens distintas de escolas e
+                    instrutores para evitar duplicação.
+                </p>
+                <p>
+                    Limites, escolas, endereços e rankings escolares formam um <strong>snapshot da
+                    planilha de origem</strong>. Alunos, turmas, etapas e o destaque territorial vêm
+                    dos registros atuais do banco. Alterações feitas pelo cadastro passam a aparecer
+                    como bolhas somente após a reconstrução dos ativos do mapa.
+                </p>
+                <p>
+                    A planilha não informa rua, número, CEP ou coordenadas. Por isso, correspondências
+                    encontradas são exibidas em verde; as demais ficam numa camada aproximada, em
+                    amarelo e desligada inicialmente, posicionadas apenas dentro do município indicado.
+                </p>
+            </div>
+            <section class="sources" aria-labelledby="sources-title">
+                <h3 id="sources-title">Fontes</h3>
+                <ul class="source-list">
+                    <li><a href="https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html"
+                           target="_blank" rel="noopener">IBGE</a> — limites territoriais dos municípios do Ceará.</li>
+                    <li>Planilha PROERD — atendimentos, escolas, instrutores e endereços.</li>
+                    <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+                        — mapa-base e referência para localização dos endereços.</li>
+                </ul>
+            </section>
+        </aside>
+
+        <section class="panel table-panel" aria-labelledby="municipal-table-title">
+            <div class="panel-heading">
+                <div>
+                    <h2 id="municipal-table-title">Resumo por município</h2>
+                    <p>Leitura tabular dos mesmos dados usados no comparativo municipal.</p>
+                </div>
+            </div>
+            {% if municipality_chart %}
+                <div class="table-scroll" tabindex="0" aria-label="Tabela rolável do resumo municipal">
+                    <table>
+                        <caption>
+                            Municípios exibidos no ranking, ordenados pelo total consolidado de alunos.
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Município</th>
+                                <th scope="col">Alunos</th>
+                                <th scope="col">Escolas</th>
+                                <th scope="col">Instrutores</th>
+                                <th scope="col">Média alunos/escola</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in municipality_chart %}
+                                <tr>
+                                    <td>{{ item.label }}</td>
+                                    <td>{{ item.students|number_br }}</td>
+                                    <td>{{ item.schools|number_br }}</td>
+                                    <td>{{ item.instructors|number_br }}</td>
+                                    <td>{{ item.students_per_school }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-state">Não há municípios para listar.</p>
+            {% endif %}
+        </section>
+
+        <footer>
+            Painel territorial PROERD • Ceará
+        </footer>
+    </main>
+</body>
+</html>

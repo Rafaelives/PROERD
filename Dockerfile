@@ -15,9 +15,10 @@ RUN groupadd --gid 10001 app \
 COPY requirements.txt ./
 RUN python -m pip install --no-cache-dir --requirement requirements.txt
 
-COPY app.py proerd_data.py migrate_sqlite_to_postgres.py ./
+COPY app.py proerd_data.py proerd_map.py migrate_sqlite_to_postgres.py ./
 COPY templates/ ./templates/
 COPY static/ ./static/
+COPY map_data/ ./map_data/
 
 RUN mkdir -p /app/instance \
     && chown app:app /app/instance

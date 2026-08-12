@@ -7,6 +7,7 @@ from flask import (
     Flask,
     abort,
     flash,
+    make_response,
     redirect,
     render_template,
     request,
@@ -24,6 +25,7 @@ from proerd_data import (
     init_db,
     update_record,
 )
+from proerd_map import build_folium_map, map_dashboard_data
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -37,7 +39,7 @@ app.config.from_mapping(
     # Defina APP_SECRET_KEY no ambiente para manter as sessões entre reinícios.
     SECRET_KEY=os.getenv("APP_SECRET_KEY") or secrets.token_hex(32),
     AUTH_USERNAME=os.getenv("APP_USERNAME", "admin"),
-    AUTH_PASSWORD=os.getenv("APP_PASSWORD", ""),
+    AUTH_PASSWORD=os.getenv("APP_PASSWORD", "Cogeic$2026"),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.getenv("APP_COOKIE_SECURE", "0") == "1",
@@ -260,6 +262,34 @@ def index():
         show_form=edit_id is not None or request.args.get("new") == "1",
         **context,
     )
+
+
+@app.get("/mapa")
+@login_required
+def map_dashboard():
+    """Exibe o mapa territorial e os indicadores escola-instrutor."""
+    response = make_response(
+        render_template(
+            "mapa.html",
+            username=session["username"],
+            map_url=url_for("map_embed"),
+            **map_dashboard_data(),
+        )
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+@app.get("/mapa/embed")
+@login_required
+def map_embed():
+    """Entrega o documento Folium usado pelo iframe autenticado."""
+    response = make_response(build_folium_map())
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Content-Security-Policy"] = (
+        "sandbox allow-scripts allow-popups"
+    )
+    return response
 
 
 @app.route("/login", methods=["GET", "POST"])
